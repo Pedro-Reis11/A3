@@ -5,6 +5,7 @@ import 'dotenv/config';
 import errorHandler from './middlewares/errorHandler.js';
 import rotasRoteiro from './rotasRoteiro/index.js';
 import rotasFinanceiro from './rotasFinanceiro/index.js';
+import rotasGuardaRoupa from './rotasGuardaRoupa'
 
 const app = express();
 
@@ -15,8 +16,9 @@ app.use(cors({
 app.use(express.json());
 
 // Rotas
-app.use('/roteiros', rotasRoteiro);
+app.use('/roteiro', rotasRoteiro);
 app.use('/financeiro', rotasFinanceiro);
+app.use('/guardaRoupa', rotasGuardaRoupa)
 
 app.use(errorHandler);
 
