@@ -2,10 +2,11 @@ import express from 'express';
 import cors from 'cors';
 import 'dotenv/config';
 
+import rotasHealth from './rotasHealth/index.js';
 import errorHandler from './middlewares/errorHandler.js';
 import rotasRoteiro from './rotasRoteiro/index.js';
 import rotasFinanceiro from './rotasFinanceiro/index.js';
-import rotasGuardaRoupa from './rotasGuardaRoupa'
+import rotasGuardaRoupa from './rotasGuardaRoupa/index.js'
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.use(cors({
 app.use(express.json());
 
 // Rotas
+app.use('/health', rotasHealth);
 app.use('/roteiro', rotasRoteiro);
 app.use('/financeiro', rotasFinanceiro);
 app.use('/guardaRoupa', rotasGuardaRoupa)
