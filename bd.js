@@ -1,18 +1,16 @@
-import mysql from 'mysql';
+import mysql from 'mysql2';
+import 'dotenv/config';
 
-const bd = mysql.createConnection({
-  host: 'localhost',
-  user: 'root',
-  password: '', // coloque sua senha do MySQL aqui se tiver
-  database: 'viagem_db' // mude para o nome do seu banco se necessário
-});
+const bd = mysql.createPool({
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT || 3306),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
 
-bd.connect((erro) => {
-  if (erro) {
-    console.error('Erro ao conectar ao banco de dados:', erro.message);
-    return;
-  }
-  console.log('Conectado ao banco de dados!');
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
 });
 
 export default bd;

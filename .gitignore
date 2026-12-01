@@ -1,2 +1,21 @@
+# Dependências
 node_modules/
+
+# Variáveis de ambiente
 .env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Cobertura de testes
+coverage/
+
+# IDE
+.vscode/
+.idea/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db

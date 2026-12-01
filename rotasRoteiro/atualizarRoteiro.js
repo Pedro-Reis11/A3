@@ -1,6 +1,6 @@
 import bd from '../bd.js';
 
-export default function atualizarRoteiro(req, res) {
+export default function atualizarRoteiro(req, res, next) {
   const { id } = req.params;
   const { titulo, descricao, local, data_inicio, data_fim, duracao_dias, preco } = req.body;
 
@@ -13,9 +13,9 @@ export default function atualizarRoteiro(req, res) {
   const query = 'UPDATE roteiro SET titulo = ?, descricao = ?, local = ?, data_inicio = ?, data_fim = ?, duracao_dias = ?, preco = ? WHERE id_roteiro = ?';
 
   bd.query(query, [titulo, descricao, local, data_inicio, data_fim, duracao_dias, preco, id], (erro, resultado) => {
-    if (erro)
-      return res.status(500).json({ msg_erro: erro.message });
-
+    if (erro) {
+    return next(erro);
+}
     if (resultado.affectedRows === 0)
       return res.status(404).json({ msg_erro: 'Roteiro não encontrado!' });
 
