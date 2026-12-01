@@ -11,6 +11,7 @@ import rotasFinanceiro from './rotasFinanceiro/index.js';
 import rotasGuardaRoupa from './rotasGuardaRoupa/index.js'
 import rotasUsuarios from './rotasUsuarios/index.js';
 import rotasViagens from './rotasViagens/index.js';
+import rotasMalas from './rotasMalas/index.js';
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.use('/usuarios', rotasUsuarios);
 app.use('/auth', rotasAuth);
 app.use('/viagens', rotasViagens);
 app.use('/atividades', rotasAtividades);
+app.use('/malas', rotasMalas);
 
 app.use(errorHandler);
 
