@@ -8,6 +8,8 @@ import deletarRoupa from './deletarRoupa.js';
 
 const router = Router();
 
+router.use(autenticar);
+
 router.get('/', listarRoupas);
 router.get('/:id', buscarRoupaPorId);
 router.post('/', cadastrarRoupa);
