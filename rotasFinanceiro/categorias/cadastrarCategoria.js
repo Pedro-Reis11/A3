@@ -1,7 +1,7 @@
 import bd from '../../bd.js';
 import { randomUUID } from 'node:crypto';
 
-export default function cadastrarCategoria(req, res) {
+export default function cadastrarCategoria(req, res, next) {
     const { nome, descricao = null } = req.body;
 
     if (typeof nome !== 'string' || !nome.trim()

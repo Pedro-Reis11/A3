@@ -1,6 +1,6 @@
 import bd from '../../bd.js';
 
-export default function atualizarDespesa(req, res) {
+export default function atualizarDespesa(req, res, next) {
     const { id } = req.params;
 
     const {

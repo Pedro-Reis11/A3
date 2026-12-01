@@ -1,14 +1,12 @@
 import bd from '../../bd.js';
 
-export default function listarOrcamentos(req, res) {
+export default function listarOrcamentos(req, res, next) {
     const sql = 'SELECT * FROM orcamentos';
 
     bd.query(sql, (erro, resultado) => {
-        if (erro) {
-            return res.status(500).json({
-                erro: 'Erro ao listar orçamentos'
-            });
-        }
+         if (erro) {
+                return next(erro);
+            }
 
         res.json(resultado);
     });

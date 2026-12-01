@@ -4,11 +4,6 @@ CREATE DATABASE IF NOT EXISTS triplookai
 
 USE triplookai;
 
-
--- =========================================
--- USUÁRIOS
--- =========================================
-
 CREATE TABLE usuarios (
     id INT PRIMARY KEY AUTO_INCREMENT,
     nome VARCHAR(100) NOT NULL,
@@ -19,10 +14,6 @@ CREATE TABLE usuarios (
         DEFAULT CURRENT_TIMESTAMP
 );
 
-
--- =========================================
--- VIAGENS
--- =========================================
 
 CREATE TABLE viagens (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -58,11 +49,6 @@ CREATE TABLE viagens (
         CHECK (quantidade_pessoas >= 1)
 );
 
-
--- =========================================
--- ROTEIROS
--- =========================================
-
 CREATE TABLE roteiro (
     id INT PRIMARY KEY AUTO_INCREMENT,
     viagem_id INT NOT NULL UNIQUE,
@@ -79,10 +65,6 @@ CREATE TABLE roteiro (
         ON DELETE CASCADE
 );
 
-
--- =========================================
--- ATIVIDADES
--- =========================================
 
 CREATE TABLE atividades (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -147,11 +129,6 @@ CREATE TABLE atividades (
     )
 );
 
-
--- =========================================
--- ORÇAMENTOS
--- =========================================
-
 CREATE TABLE orcamentos (
     id INT PRIMARY KEY AUTO_INCREMENT,
     viagem_id INT NOT NULL UNIQUE,
@@ -178,11 +155,6 @@ CREATE TABLE orcamentos (
         CHECK (REGEXP_LIKE(moeda, '^[A-Z]{3}$', 'c'))
 );
 
-
--- =========================================
--- CATEGORIAS
--- =========================================
-
 CREATE TABLE categorias (
     id INT PRIMARY KEY AUTO_INCREMENT,
     nome VARCHAR(50) NOT NULL UNIQUE,
@@ -191,11 +163,6 @@ CREATE TABLE categorias (
     created_at TIMESTAMP NOT NULL
         DEFAULT CURRENT_TIMESTAMP
 );
-
-
--- =========================================
--- DESPESAS
--- =========================================
 
 CREATE TABLE despesas (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -242,11 +209,6 @@ CREATE TABLE despesas (
     )
 );
 
-
--- =========================================
--- GUARDA-ROUPA
--- =========================================
-
 CREATE TABLE roupa (
     id INT PRIMARY KEY AUTO_INCREMENT,
     usuario_id INT NOT NULL,
@@ -261,11 +223,6 @@ CREATE TABLE roupa (
         REFERENCES usuarios(id)
         ON DELETE RESTRICT
 );
-
-
--- =========================================
--- MALAS
--- =========================================
 
 CREATE TABLE malas (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -286,11 +243,6 @@ CREATE TABLE malas (
         REFERENCES viagens(id)
         ON DELETE CASCADE
 );
-
-
--- =========================================
--- ITENS DA MALA
--- =========================================
 
 CREATE TABLE itens_mala (
     id INT PRIMARY KEY AUTO_INCREMENT,

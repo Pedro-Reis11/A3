@@ -1,6 +1,6 @@
 import bd from '../../bd.js';
 
-export default function atualizarOrcamento(req, res) {
+export default function atualizarOrcamento(req, res, next) {
     const { id } = req.params;
     const { valor_planejado, moeda } = req.body;
 
@@ -19,10 +19,8 @@ export default function atualizarOrcamento(req, res) {
 
     bd.query(sql, [valor_planejado, moeda, id],
         (erro, resultado) => {
-            if (erro) {
-                return res.status(500).json({
-                    erro: 'Erro ao atualizar orçamento'
-                });
+             if (erro) {
+                return next(erro);
             }
 
             if (resultado.affectedRows === 0) {

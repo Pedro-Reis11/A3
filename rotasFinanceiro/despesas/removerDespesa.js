@@ -1,6 +1,6 @@
 import bd from '../../bd.js';
 
-export default function removerDespesa(req, res) {
+export default function removerDespesa(req, res, next) {
     const { id } = req.params;
 
     const sql = 'DELETE FROM despesas WHERE id = ?';

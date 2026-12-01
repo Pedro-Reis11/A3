@@ -7,6 +7,7 @@ import errorHandler from './middlewares/errorHandler.js';
 import rotasRoteiro from './rotasRoteiro/index.js';
 import rotasFinanceiro from './rotasFinanceiro/index.js';
 import rotasGuardaRoupa from './rotasGuardaRoupa/index.js'
+import rotasUsuarios from './rotasUsuarios/index.js';
 
 const app = express();
 
@@ -21,6 +22,7 @@ app.use('/health', rotasHealth);
 app.use('/roteiro', rotasRoteiro);
 app.use('/financeiro', rotasFinanceiro);
 app.use('/guardaRoupa', rotasGuardaRoupa)
+app.use('/usuarios', rotasUsuarios);
 
 app.use(errorHandler);
 

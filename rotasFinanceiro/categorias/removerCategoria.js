@@ -1,6 +1,6 @@
 import bd from '../../bd.js';
 
-export default function removerCategoria(req, res) {
+export default function removerCategoria(req, res, next) {
     const { id } = req.params;
 
     const sql = 'DELETE FROM categorias WHERE id = ?';

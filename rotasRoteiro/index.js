@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import validarRoteiro from '../middlewares/validarRoteiro.js';
 
 import listarRoteiro from './listarRoteiro.js';
 import buscarRoteiroPorId from './buscarRoteiroPorId.js';
@@ -10,8 +11,8 @@ const router = Router();
 
 router.get('/', listarRoteiro);
 router.get('/:id', buscarRoteiroPorId);
-router.post('/', cadastrarRoteiro);
-router.put('/:id', atualizarRoteiro);
+router.post('/',validarRoteiro, cadastrarRoteiro);
+router.put('/:id',validarRoteiro, atualizarRoteiro);
 router.delete('/:id', removerRoteiro);
 
 export default router;
