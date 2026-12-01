@@ -12,9 +12,6 @@ import removerOrcamento from './orcamentos/removerOrcamento.js';
 // Categorias
 import listarCategorias from './categorias/listarCategorias.js';
 import buscarCategoriaPorId from './categorias/buscarCategoriaPorId.js';
-import cadastrarCategoria from './categorias/cadastrarCategoria.js';
-import atualizarCategoria from './categorias/atualizarCategoria.js';
-import removerCategoria from './categorias/removerCategoria.js';
 
 // Despesas
 import listarDespesas from './despesas/listarDespesas.js';
@@ -37,9 +34,6 @@ router.delete('/orcamentos/:id', removerOrcamento);
 // Categorias
 router.get('/categorias', listarCategorias);
 router.get('/categorias/:id', buscarCategoriaPorId);
-router.post('/categorias', cadastrarCategoria);
-router.put('/categorias/:id', atualizarCategoria);
-router.delete('/categorias/:id', removerCategoria);
 
 // Despesas
 router.get('/despesas', listarDespesas);

@@ -1,13 +1,22 @@
 import bd from '../../bd.js';
 
 export default function listarCategorias(req, res, next) {
-    const sql = 'SELECT * FROM categorias ORDER BY nome';
 
-    bd.query(sql, (erro, resultado) => {
+    const sql = `
+        SELECT
+            id,
+            nome,
+            descricao
+        FROM categorias
+        ORDER BY nome ASC
+    `;
+
+    bd.query(sql, function (erro, resultado) {
+
         if (erro) {
             return next(erro);
         }
 
-        res.json(resultado);
+        return res.status(200).json(resultado);
     });
 }
