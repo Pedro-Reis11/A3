@@ -17,6 +17,8 @@ import gerarRoteiro
 import buscarMalaPorViagem
     from '../rotasMalas/buscarMalaPorViagem.js';
 
+import gerarMala from '../rotasMalas/gerarMala.js';
+
 const router = Router();
 
 router.use(autenticar);
@@ -32,5 +34,7 @@ router.get('/:id/roteiro', buscarRoteiroPorViagem);
 router.post('/:id/gerar-roteiro', gerarRoteiro);
 
 router.get('/:id/mala', buscarMalaPorViagem);
+
+router.post('/:id/gerar-mala', gerarMala);
 
 export default router;
