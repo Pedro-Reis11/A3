@@ -1,6 +1,8 @@
 import { Router } from 'express';
 
 import autenticar from '../middlewares/autenticar.js';
+import buscarRoteiroPorViagem
+    from '../rotasRoteiro/buscarRoteiroPorViagem.js';
 
 import cadastrarViagem from './cadastrarViagem.js';
 import listarViagens from './listarViagens.js';
@@ -17,5 +19,6 @@ router.get('/', listarViagens);
 router.get('/:id', buscarViagemPorId);
 router.put('/:id', atualizarViagem);
 router.delete('/:id', removerViagem);
+router.get('/:id/roteiro', buscarRoteiroPorViagem);
 
 export default router;

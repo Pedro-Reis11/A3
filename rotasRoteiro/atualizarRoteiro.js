@@ -1,24 +1,77 @@
 import bd from '../bd.js';
+import validarId from '../utils/validarId.js';
 
 export default function atualizarRoteiro(req, res, next) {
+
   const { id } = req.params;
-  const { titulo, descricao, local, data_inicio, data_fim, duracao_dias, preco } = req.body;
+  const usuarioId = req.usuario.id;
+  const { titulo, descricao } = req.body || {};
 
-  if (!id)
-    return res.status(400).json({ msg_erro: 'ID do roteiro é obrigatório!' });
+  if (!validarId(id)) {
+    return res.status(400).json({
+      mensagem: 'ID inválido'
+    });
+  }
 
-  if (!titulo || !local || !data_inicio || !data_fim)
-    return res.status(400).json({ msg_erro: 'Título, local, data de início e data de fim são obrigatórios!' });
+  if (
+    typeof titulo !== 'string' ||
+    !titulo.trim() ||
+    titulo.trim().length > 255
+  ) {
+    return res.status(400).json({
+      mensagem: 'Título inválido'
+    });
+  }
 
-  const query = 'UPDATE roteiro SET titulo = ?, descricao = ?, local = ?, data_inicio = ?, data_fim = ?, duracao_dias = ?, preco = ? WHERE id_roteiro = ?';
+  if (
+    descricao !== undefined &&
+    descricao !== null &&
+    (
+      typeof descricao !== 'string' ||
+      Buffer.byteLength(descricao, 'utf8') > 65535
+    )
+  ) {
+    return res.status(400).json({
+      mensagem: 'Descrição inválida'
+    });
+  }
 
-  bd.query(query, [titulo, descricao, local, data_inicio, data_fim, duracao_dias, preco, id], (erro, resultado) => {
+  const sql = `
+        UPDATE roteiro r
+        INNER JOIN viagens v
+            ON r.viagem_id = v.id
+        SET
+            r.titulo = ?,
+            r.descricao = CASE
+                WHEN ? THEN ?
+                ELSE r.descricao
+            END
+        WHERE r.id = ?
+        AND v.usuario_id = ?
+    `;
+
+  const parametros = [
+    titulo.trim(),
+    descricao !== undefined,
+    descricao ?? null,
+    Number(id),
+    usuarioId
+  ];
+
+  bd.query(sql, parametros, function (erro, resultado) {
+
     if (erro) {
-    return next(erro);
-}
-    if (resultado.affectedRows === 0)
-      return res.status(404).json({ msg_erro: 'Roteiro não encontrado!' });
+      return next(erro);
+    }
 
-    res.json({ id, titulo, descricao, local, data_inicio, data_fim, duracao_dias, preco });
+    if (resultado.affectedRows === 0) {
+      return res.status(404).json({
+        mensagem: 'Roteiro não encontrado'
+      });
+    }
+
+    return res.status(200).json({
+      mensagem: 'Roteiro atualizado com sucesso'
+    });
   });
 }
