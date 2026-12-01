@@ -1,5 +1,7 @@
 import { Router } from 'express';
 
+import autenticar from '../middlewares/autenticar.js';
+
 // Orçamentos
 import listarOrcamentos from './orcamentos/listarOrcamentos.js';
 import buscarOrcamentoPorId from './orcamentos/buscarOrcamentoPorId.js';
@@ -22,6 +24,8 @@ import atualizarDespesa from './despesas/atualizarDespesa.js';
 import removerDespesa from './despesas/removerDespesa.js';
 
 const router = Router();
+
+router.use(autenticar);
 
 // Orçamentos
 router.get('/orcamentos', listarOrcamentos);
