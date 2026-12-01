@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import 'dotenv/config';
 
+import rotasAtividades from './rotasAtividades/index.js';
 import rotasAuth from './rotasAuth/index.js';
 import rotasHealth from './rotasHealth/index.js';
 import errorHandler from './middlewares/errorHandler.js';
@@ -27,6 +28,7 @@ app.use('/guardaRoupa', rotasGuardaRoupa)
 app.use('/usuarios', rotasUsuarios);
 app.use('/auth', rotasAuth);
 app.use('/viagens', rotasViagens);
+app.use('/atividades', rotasAtividades);
 
 app.use(errorHandler);
 
