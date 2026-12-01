@@ -8,6 +8,14 @@ import buscarOrcamentoPorId from './orcamentos/buscarOrcamentoPorId.js';
 import cadastrarOrcamento from './orcamentos/cadastrarOrcamento.js';
 import atualizarOrcamento from './orcamentos/atualizarOrcamento.js';
 import removerOrcamento from './orcamentos/removerOrcamento.js';
+import resumoOrcamento
+    from './orcamentos/resumoOrcamento.js';
+
+import gastosPorCategoria
+    from './orcamentos/gastosPorCategoria.js';
+
+import evolucaoDespesas
+    from './orcamentos/evolucaoDespesas.js';
 
 // Categorias
 import listarCategorias from './categorias/listarCategorias.js';
@@ -30,6 +38,20 @@ router.get('/orcamentos/:id', buscarOrcamentoPorId);
 router.post('/orcamentos', cadastrarOrcamento);
 router.put('/orcamentos/:id', atualizarOrcamento);
 router.delete('/orcamentos/:id', removerOrcamento);
+router.get(
+    '/orcamentos/:id/resumo',
+    resumoOrcamento
+);
+
+router.get(
+    '/orcamentos/:id/categorias',
+    gastosPorCategoria
+);
+
+router.get(
+    '/orcamentos/:id/evolucao',
+    evolucaoDespesas
+);
 
 // Categorias
 router.get('/categorias', listarCategorias);
