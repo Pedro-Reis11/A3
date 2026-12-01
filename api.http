@@ -1,0 +1,44 @@
+@baseUrl = http://localhost:3000
+
+### Login válido
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "pedro@example.com",
+    "senha": "Viagem@123"
+}
+
+### Login com senha incorreta
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "pedro@example.com",
+    "senha": "SenhaErrada123"
+}
+
+### Login com usuário inexistente
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "inexistente@example.com",
+    "senha": "Viagem@123"
+}
+
+### Login sem senha
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "pedro@example.com"
+}
+
+### Login sem email
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "senha": "Viagem@123"
+}
