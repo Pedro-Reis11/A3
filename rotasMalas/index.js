@@ -6,6 +6,11 @@ import listarMalas from './listarMalas.js';
 import buscarMalaPorId from './buscarMalaPorId.js';
 import atualizarMala from './atualizarMala.js';
 import removerMala from './removerMala.js';
+import cadastrarItemMala
+    from '../rotasItensMala/cadastrarItemMala.js';
+
+import listarItensMala
+    from '../rotasItensMala/listarItensMala.js';
 
 const router = Router();
 
@@ -18,5 +23,9 @@ router.get('/:id', buscarMalaPorId);
 router.patch('/:id', atualizarMala);
 
 router.delete('/:id', removerMala);
+
+router.post('/:id/itens', cadastrarItemMala);
+
+router.get('/:id/itens', listarItensMala);
 
 export default router;

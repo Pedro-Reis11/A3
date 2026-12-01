@@ -287,3 +287,11 @@ CREATE TABLE itens_mala (
             AND quantidade_guardada <= quantidade
         )
 );
+
+ALTER TABLE itens_mala
+ADD CONSTRAINT uq_itens_mala_roupa
+UNIQUE (mala_id, roupa_id);
+
+ALTER TABLE itens_mala
+ADD CONSTRAINT chk_itens_roupa_quantidade
+CHECK (roupa_id IS NULL OR quantidade = 1);
