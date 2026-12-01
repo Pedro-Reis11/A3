@@ -12,6 +12,8 @@ import cadastrarItemMala
 import listarItensMala
     from '../rotasItensMala/listarItensMala.js';
 
+import buscarProgressoMala from './buscarProgressoMala.js';
+
 const router = Router();
 
 router.use(autenticar);
@@ -27,5 +29,7 @@ router.delete('/:id', removerMala);
 router.post('/:id/itens', cadastrarItemMala);
 
 router.get('/:id/itens', listarItensMala);
+
+router.get('/:id/progresso', buscarProgressoMala);
 
 export default router;
