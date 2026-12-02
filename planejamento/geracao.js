@@ -6,8 +6,12 @@ import { gerarJson } from './gemini.js';
 
 const promptRoteiro = 'Crie um roteiro em português para a viagem. Retorne um objeto JSON com titulo, descricao e atividades. '
     + 'Atividades é uma lista de 1 a 30 objetos com titulo (até 120 caracteres), data (AAAA-MM-DD dentro da viagem), '
-    + 'horario (HH:MM), local (até 160) e descricao (até 1000) e custo_estimado (número em reais, 0 para gratuita, null se desconhecido). Use apenas datas dentro do período. '
-    + 'Considere o orçamento e não prometa preços ou disponibilidade. Titulo do roteiro até 255 caracteres.';
+    + 'horario (HH:MM), local (até 160), descricao (até 1000) e custo_estimado. '
+    + 'Inclua custo_estimado em todas as atividades como número em reais, com até duas casas decimais. '
+    + 'Use 0 somente para atividades gratuitas. Quando o preço exato for incerto, estime um valor aproximado '
+    + 'compatível com o tipo de atividade e o destino. Exemplo: "custo_estimado": 35.50. '
+    + 'Considere o orçamento, use apenas datas dentro do período e não prometa preços ou disponibilidade. '
+    + 'Titulo do roteiro até 255 caracteres.';
 
 const promptMala = 'Monte uma mala para a viagem e as atividades. Retorne um objeto JSON com nome (até 100 caracteres) '
     + 'e itens (lista não vazia de objetos com roupa_id e quantidade inteira de 1 a 20). '
@@ -52,7 +56,12 @@ export function gerarRoteiro(viagem, callback) {
             || !Array.isArray(dados.atividades) || dados.atividades.length < 1 || dados.atividades.length > 30) {
             throw falha(400, 'Estrutura de roteiro inválida.');
         }
-        dados.atividades.forEach(atividade => validarAtividade(atividade, viagem));
+        dados.atividades.forEach(atividade => {
+            if (typeof atividade?.custo_estimado !== 'number') {
+                throw falha(400, 'Cada atividade do roteiro precisa de um custo estimado em reais.');
+            }
+            validarAtividade(atividade, viagem);
+        });
     }
 
     buscarRoteiro(bd, viagem.id, (erro, roteiro) => {
