@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import {
-    Alert, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View
+    Alert, Linking, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 const cor = { fundo: '#eef4f3', branco: '#fff', texto: '#12302e', suave: '#526967', acao: '#09655c', borda: '#bbcecb', erro: '#9b2634' };
+const paginaDoApk = 'https://triplook-ai-a3-android.dampchina5.chatgpt.site';
 const viagemCampos = [
     ['destino', 'Destino'], ['data_inicio', 'Início (AAAA-MM-DD)'],
     ['data_fim', 'Fim (AAAA-MM-DD)'], ['orcamento', 'Orçamento estimado', 'decimal', '0'],
@@ -61,11 +62,20 @@ function PedirConexao({ conectar }) {
         requisitar(url, '/health').then(() => conectar(url)).catch(err => setErro(err.message))
             .finally(() => setOcupado(false));
     }
+    function abrirPaginaDoApk() {
+        Linking.openURL(paginaDoApk).catch(() => setErro('Não foi possível abrir a página de download do APK.'));
+    }
+
     return <View style={s.cartao}>
         <Text style={s.titulo}>Conectar à API</Text>
         <Text style={s.texto}>Use o endereço do backend A3. Exemplo na rede Wi-Fi do computador: http://192.168.1.10:3000</Text>
         <Campo titulo="Endereço da API" valor={entrada} alterar={setEntrada} tipo="url" />
         <Botao titulo={ocupado ? 'Conectando…' : 'Conectar'} onPress={testar} ocupado={ocupado} />
+        {Platform.OS === 'web'
+            ? <Text accessibilityRole="link" href={paginaDoApk} hrefAttrs={{ target: '_blank', rel: 'noopener noreferrer' }}
+                style={s.linkApk}>Baixar APK para Android</Text>
+            : <Text accessibilityRole="link" onPress={abrirPaginaDoApk}
+                style={s.linkApk}>Baixar APK para Android</Text>}
         {!!erro && <Text accessibilityRole="alert" style={s.erro}>{erro}</Text>}
     </View>;
 }
@@ -404,6 +414,7 @@ export default function App() {
 }
 
 const s = StyleSheet.create({
+    linkApk: { color: cor.acao, fontWeight: '700', textDecorationLine: 'underline', alignSelf: 'flex-start', paddingVertical: 10 },
     resumoOrcamento: { backgroundColor: cor.acao, borderColor: cor.acao },
     resumoTexto: { color: '#e6f5f3', fontSize: 14 },
     saldoOrcamento: { color: cor.branco, fontSize: 28, fontWeight: '800' },
