@@ -1,4 +1,14 @@
-USE triplookai;
+USE triplookai_teste;
+
+INSERT INTO categorias (id, nome, descricao) VALUES
+  ('10000000-0000-4000-8000-000000000001', 'Alimentação', 'Restaurantes e refeições'),
+  ('10000000-0000-4000-8000-000000000002', 'Hospedagem', 'Hotéis e acomodações'),
+  ('10000000-0000-4000-8000-000000000003', 'Transporte', 'Passagens e deslocamentos'),
+  ('10000000-0000-4000-8000-000000000004', 'Passeios', 'Ingressos e atrações'),
+  ('10000000-0000-4000-8000-000000000005', 'Compras', 'Compras pessoais e souvenirs'),
+  ('10000000-0000-4000-8000-000000000006', 'Outros', 'Despesas diversas')
+ON DUPLICATE KEY UPDATE
+  descricao = VALUES(descricao);
 
 INSERT INTO roteiro (titulo, descricao, local, data_inicio, data_fim, duracao_dias, preco) VALUES
 ('Roteiro Paris Clássica', 'Descubra os principais pontos turísticos de Paris em 7 dias', 'Paris, França', '2026-10-10 09:00:00', '2026-10-17 18:00:00', 7, 8500.00),

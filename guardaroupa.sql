@@ -1,4 +1,4 @@
-USE triplookai;
+USE triplookai_teste;
 
 CREATE TABLE IF NOT EXISTS roupa (
     id INT AUTO_INCREMENT PRIMARY KEY,

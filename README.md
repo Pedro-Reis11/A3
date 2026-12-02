@@ -6,19 +6,35 @@ Planejador de viagens com API Express, MySQL, Gemini e app React Native com Expo
 
 Na raiz, rode `npm ci`, copie `.env.example` para `.env` e preencha as credenciais de MySQL. Configure `GEMINI_API_KEY` no backend e indique em `GEMINI_MODELS` o modelo disponível na sua conta. É possível informar modelos separados por vírgulas, em ordem de preferência.
 
-Execute os scripts abaixo nesta ordem no MySQL 8. Os mesmos arquivos podem ser abertos no Workbench. Use uma conta com permissão para criar banco e tabelas.
+Execute os scripts na ordem abaixo no MySQL 8. No Workbench, abra um arquivo por vez e siga a mesma sequência. Use uma conta com permissão para criar o banco e as tabelas.
+
+| Ordem | Arquivo | Conteúdo |
+| --- | --- | --- |
+| 1 | `create.sql` | Cria o banco `triplookai_teste`. |
+| 2 | `viagem.sql` | Tabela `viagens`. |
+| 3 | `roteiro.sql` | Tabela `roteiro` e vínculo `roteiros_gerados` entre viagem e roteiro da IA. |
+| 4 | `guardaroupa.sql` | Tabela `roupa`. |
+| 5 | `atividade.sql` | Tabela `atividades`. |
+| 6 | `mala.sql` | Tabelas `malas` e `mala_itens`. |
+| 7 | `orcamento.sql` | Tabela `orcamentos`. |
+| 8 | `categoria.sql` | Tabela `categorias`. |
+| 9 | `despesa.sql` | Tabela `despesas`. |
+| 10 | `seed.sql` | Categorias iniciais, roupas e roteiros de exemplo. Execute uma vez se quiser esses dados. |
+
+Para instalar o esquema de teste a partir da raiz do projeto, rode:
 
 ```bash
-mysql -u root -p < create.sql
-mysql -u root -p < viagem.sql
-mysql -u root -p < guardaroupa.sql
-mysql -u root -p < migrations/001-planejamento.sql
-npm start
+(
+  set -o pipefail
+  cat create.sql viagem.sql roteiro.sql guardaroupa.sql atividade.sql mala.sql \
+    orcamento.sql categoria.sql despesa.sql |
+    mysql -u root -p
+)
 ```
 
-`create.sql` instala roteiro e financeiro em `triplookai`. Os scripts usam `CREATE TABLE IF NOT EXISTS` e preservam as tabelas existentes. Se você executou a versão antiga de `guardaroupa.sql`, suas roupas podem estar em `triplook_ai.roupa`. Copie esses registros para `triplookai.roupa` se quiser reutilizá-los. O financeiro da `main` usa `orcamentos.roteiro_id` referenciando `roteiro.id`. Em bancos montados com outro schema, confira `SHOW CREATE TABLE orcamentos` antes de aplicar.
+Para carregar os exemplos, rode `mysql -u root -p < seed.sql`. Se você já tem um `.env`, ajuste `DB_NAME=triplookai_teste` e mantenha as credenciais. A conta da API precisa de acesso a esse banco. Depois rode `npm start`.
 
-Opcionalmente, execute `seed.sql` uma vez para carregar as peças e os roteiros de exemplo da `main`.
+Os scripts usam `triplookai_teste` e preservam os dados do banco `triplookai` de versões anteriores. `CREATE TABLE IF NOT EXISTS` mantém a definição de tabelas que já existam no banco de teste.
 
 Com a API rodando, abra `http://localhost:3000/health` para conferir a conexão com o MySQL. Se for testar no celular, use o IPv4 do computador na rede local. Exemplo `http://192.168.1.10:3000`. Para a demonstração, rode o servidor em uma rede confiável. A API existente ainda não exige login.
 

@@ -1,8 +1,6 @@
 import bd from '../bd.js';
 import { parseViagemId } from '../rotasViagens/viagens.validation.js';
 
-export const banco = bd.promise();
-
 export function falha(status, mensagem) {
     return Object.assign(new Error(mensagem), { status });
 }
@@ -13,26 +11,45 @@ export function idValido(valor) {
     return id;
 }
 
-export function consultar(conexao, sql, parametros = []) {
-    return conexao.query(sql, parametros).then(([resultado]) => resultado);
+export function buscarViagem(conexao, id, bloquear, callback) {
+    const sql = 'SELECT * FROM viagens WHERE id = ?' + (bloquear ? ' FOR UPDATE' : '');
+    conexao.query(sql, [id], (erro, [viagem] = []) => {
+        if (erro) return callback(erro);
+        if (!viagem) return callback(falha(404, 'Viagem não encontrada.'));
+        callback(null, viagem);
+    });
 }
 
-export function buscarViagem(conexao, id, bloquear = false) {
-    return consultar(conexao, 'SELECT * FROM viagens WHERE id = ?' + (bloquear ? ' FOR UPDATE' : ''), [id])
-        .then(([viagem]) => {
-            if (!viagem) throw falha(404, 'Viagem não encontrada.');
-            return viagem;
+export function transacao(executar, callback) {
+    bd.getConnection((erro, conexao) => {
+        if (erro) return callback(erro);
+
+        function concluir(erro, resultado) {
+            conexao.release();
+            callback(erro, resultado);
+        }
+
+        function desfazer(erro) {
+            conexao.rollback(erroRollback => {
+                if (erroRollback) {
+                    conexao.destroy();
+                    return callback(erro);
+                }
+                concluir(erro);
+            });
+        }
+
+        conexao.beginTransaction(erro => {
+            if (erro) return concluir(erro);
+            executar(conexao, (erro, resultado) => {
+                if (erro) return desfazer(erro);
+                conexao.commit(erro => {
+                    if (erro) return desfazer(erro);
+                    concluir(null, resultado);
+                });
+            });
         });
-}
-
-export function transacao(executar) {
-    return banco.getConnection().then(conexao =>
-        conexao.beginTransaction()
-            .then(() => executar(conexao))
-            .then(resultado => conexao.commit().then(() => resultado))
-            .catch(erro => conexao.rollback().then(() => { throw erro; }))
-            .finally(() => conexao.release())
-    );
+    });
 }
 
 function texto(valor, campo, maximo, obrigatorio = false) {
