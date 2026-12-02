@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "TripLook AI",
+    "slug": "triplook-ai-a3",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "android": {"package": "br.com.triplookai.a3"},
+    "plugins": [["expo-build-properties", {"android": {"usesCleartextTraffic": true}}]]
+  }
+}

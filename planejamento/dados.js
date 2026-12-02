@@ -1,0 +1,80 @@
+import bd from '../bd.js';
+import { parseViagemId } from '../rotasViagens/viagens.validation.js';
+
+export const banco = bd.promise();
+
+export function falha(status, mensagem) {
+    return Object.assign(new Error(mensagem), { status });
+}
+
+export function idValido(valor) {
+    const id = parseViagemId(valor);
+    if (!id || id > 4294967295) throw falha(400, 'ID inválido.');
+    return id;
+}
+
+export function consultar(conexao, sql, parametros = []) {
+    return conexao.query(sql, parametros).then(([resultado]) => resultado);
+}
+
+export function buscarViagem(conexao, id, bloquear = false) {
+    return consultar(conexao, 'SELECT * FROM viagens WHERE id = ?' + (bloquear ? ' FOR UPDATE' : ''), [id])
+        .then(([viagem]) => {
+            if (!viagem) throw falha(404, 'Viagem não encontrada.');
+            return viagem;
+        });
+}
+
+export function transacao(executar) {
+    return banco.getConnection().then(conexao =>
+        conexao.beginTransaction()
+            .then(() => executar(conexao))
+            .then(resultado => conexao.commit().then(() => resultado))
+            .catch(erro => conexao.rollback().then(() => { throw erro; }))
+            .finally(() => conexao.release())
+    );
+}
+
+function texto(valor, campo, maximo, obrigatorio = false) {
+    if (valor != null && typeof valor !== 'string') throw falha(400, campo + ' inválido.');
+    const limpo = valor?.trim() || null;
+    if ((obrigatorio && !limpo) || limpo?.length > maximo) {
+        throw falha(400, campo + ' deve ter até ' + maximo + ' caracteres' + (obrigatorio ? ' e é obrigatório.' : '.'));
+    }
+    return limpo;
+}
+
+export function validarAtividade(dados, viagem) {
+    const { data, horario = null } = dados ?? {};
+    const instante = typeof data === 'string' ? new Date(data + 'T00:00:00Z') : null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !Number.isFinite(instante?.getTime())
+        || instante.toISOString().slice(0, 10) !== data
+        || data < viagem.data_inicio || data > viagem.data_fim) {
+        throw falha(400, 'Informe uma data válida dentro do período da viagem.');
+    }
+    if (horario != null && horario !== '' && (typeof horario !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(horario))) {
+        throw falha(400, 'Informe o horário no formato HH:MM.');
+    }
+
+    return [
+        texto(dados.titulo, 'Título', 120, true), data, horario || null,
+        texto(dados.local, 'Local', 160), texto(dados.descricao, 'Descrição', 1000)
+    ];
+}
+
+export function validarMala(dados) {
+    const nome = texto(dados?.nome, 'Nome', 100, true);
+    const itens = dados.itens ?? [];
+    if (!Array.isArray(itens) || itens.length > 100) throw falha(400, 'Informe até 100 itens.');
+    const roupas = new Set();
+    const validados = itens.map(item => {
+        const roupa_id = idValido(item?.roupa_id);
+        const quantidade = item?.quantidade;
+        if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > 20 || roupas.has(roupa_id)) {
+            throw falha(400, 'Use roupas distintas e quantidades inteiras entre 1 e 20.');
+        }
+        roupas.add(roupa_id);
+        return { roupa_id, quantidade };
+    });
+    return { nome, itens: validados };
+}

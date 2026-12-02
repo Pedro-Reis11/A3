@@ -6,7 +6,7 @@ export default function buscarRoteiroPorId(req, res) {
   if (!id)
     return res.status(400).json({ msg_erro: 'ID do roteiro é obrigatório!' });
 
-  bd.query('SELECT * FROM roteiro WHERE id_roteiro = ?', [id], (erro, resultado) => {
+  bd.query('SELECT * FROM roteiro WHERE id = ?', [id], (erro, resultado) => {
     if (erro)
       return res.status(500).json({ msg_erro: erro.message });
 

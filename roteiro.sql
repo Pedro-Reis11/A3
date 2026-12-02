@@ -1,6 +1,6 @@
 USE triplookai;
 
-CREATE TABLE roteiro (
+CREATE TABLE IF NOT EXISTS roteiro (
   id INT PRIMARY KEY AUTO_INCREMENT,
   titulo VARCHAR(255) NOT NULL,
   descricao TEXT,

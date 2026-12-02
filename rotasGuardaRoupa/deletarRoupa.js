@@ -1,13 +1,13 @@
 import bd from '../bd.js';
 
-export default function deletarRoupa(req, res) {
+export default function deletarRoupa(req, res, next) {
     const { id } = req.params;
 
     const query = 'DELETE FROM roupa WHERE id = ?';
 
     bd.query(query, [id], (erro, resultado) => {
         if (erro)
-            return res.status(500).json({ msg_erro: erro.message });
+            return next(erro);
 
         if (resultado.affectedRows === 0)
             return res.status(404).json({

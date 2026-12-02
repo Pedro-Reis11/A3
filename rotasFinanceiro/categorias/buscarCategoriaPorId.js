@@ -1,6 +1,6 @@
 import bd from '../../bd.js';
 
-export default function buscarCategoriaPorId(req, res) {
+export default function buscarCategoriaPorId(req, res, next) {
     const { id } = req.params;
 
     const sql = 'SELECT * FROM categorias WHERE id = ?';

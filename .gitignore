@@ -19,3 +19,8 @@ coverage/
 # Sistema operacional
 .DS_Store
 Thumbs.db
+mobile/.expo/
+mobile/android/
+mobile/ios/
+mobile/dist/
+landing/*.apk
