@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-    Alert, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View
+    Alert, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
@@ -48,7 +48,7 @@ function Escolhas({ itens, selecionado, selecionar, rotulo }) {
 }
 
 function PedirConexao({ conectar }) {
-    const [entrada, setEntrada] = useState(process.env.EXPO_PUBLIC_API_URL || '');
+    const [entrada, setEntrada] = useState(process.env.EXPO_PUBLIC_API_URL || (Platform.OS === 'web' ? 'http://localhost:3000' : ''));
     const [erro, setErro] = useState('');
     const [ocupado, setOcupado] = useState(false);
     function testar() {
@@ -148,13 +148,24 @@ function Crud({ url, rota, campos, singular, titulo, resumo, roupas, extras, blo
     }
 
     function excluir(registro) {
-        Alert.alert('Excluir ' + singular + '?', titulo(registro), [
+        const mensagem = 'Excluir ' + singular + '?';
+        const nome = titulo(registro);
+
+        function confirmarExclusao() {
+            executar(() => requisitar(url, rota + '/' + registro.id, 'DELETE').then(() => {
+                setEdicao(null);
+                return carregar();
+            }).then(() => onChange?.()));
+        }
+
+        if (Platform.OS === 'web') {
+            if (window.confirm(mensagem + '\n' + nome)) confirmarExclusao();
+            return;
+        }
+
+        Alert.alert(mensagem, nome, [
             { text: 'Cancelar', style: 'cancel' },
-            { text: 'Excluir', style: 'destructive', onPress: () => executar(() =>
-                requisitar(url, rota + '/' + registro.id, 'DELETE').then(() => {
-                    setEdicao(null);
-                    return carregar();
-                }).then(() => onChange?.())) }
+            { text: 'Excluir', style: 'destructive', onPress: confirmarExclusao }
         ]);
     }
 

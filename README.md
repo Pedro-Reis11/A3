@@ -40,6 +40,20 @@ Com a API rodando, abra `http://localhost:3000/health` para conferir a conexão 
 
 ## App e página de instalação
 
+### Testar no navegador
+
+Com a API rodando, abra outro terminal na raiz do A3 e execute:
+
+```bash
+cd mobile
+npm ci
+npm run web
+```
+
+Abra `http://localhost:8081` e conecte à API em `http://localhost:3000`. Se seu backend usa `FRONTEND_URL` no `.env`, configure `FRONTEND_URL=http://localhost:8081` e reinicie a API antes de testar. O navegador usa o mesmo front React Native, com confirmação de exclusão adaptada para web.
+
+### Android
+
 - Para testar em desenvolvimento, execute `npm ci` e depois `npm start` dentro de `mobile/`. Informe o endereço da API na primeira tela.
 - Para compilar um APK de demonstração no Linux ou macOS com Android SDK configurado, execute `npx expo prebuild --platform android` em `mobile/`. Depois, em `mobile/android/`, execute `./gradlew assembleRelease`. No Windows, use `gradlew.bat assembleRelease`.
 - Renomeie o arquivo `mobile/android/app/build/outputs/apk/release/app-release.apk` para `TripLookAI-A3.apk` e coloque-o em `landing/`. O Express entrega a página com o download em `/instalar/`. A pasta `landing/` também pode ser hospedada como site estático junto com o APK.
