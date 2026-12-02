@@ -5,7 +5,6 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 const cor = { fundo: '#eef4f3', branco: '#fff', texto: '#12302e', suave: '#526967', acao: '#09655c', borda: '#bbcecb', erro: '#9b2634' };
-const paginaDoApk = 'https://triplook-ai-a3-android.dampchina5.chatgpt.site';
 const viagemCampos = [
     ['destino', 'Destino'], ['data_inicio', 'Início (AAAA-MM-DD)'],
     ['data_fim', 'Fim (AAAA-MM-DD)'], ['orcamento', 'Orçamento estimado', 'decimal', '0'],
@@ -52,9 +51,12 @@ function PedirConexao({ conectar }) {
     const [entrada, setEntrada] = useState(process.env.EXPO_PUBLIC_API_URL || (Platform.OS === 'web' ? 'http://localhost:3000' : ''));
     const [erro, setErro] = useState('');
     const [ocupado, setOcupado] = useState(false);
+    const url = entrada.trim().replace(/\/+$/, '');
+    const urlValida = /^https?:\/\/[^\s/]+(?:\/[^\s]*)?$/.test(url);
+    const paginaDoApk = urlValida ? url + '/instalar/' : null;
+
     function testar() {
-        const url = entrada.trim().replace(/\/+$/, '');
-        if (!/^https?:\/\/[^\s/]+(?:\/[^\s]*)?$/.test(url)) {
+        if (!urlValida) {
             return setErro('Informe a URL da API, incluindo http:// ou https://.');
         }
         setOcupado(true);
@@ -63,6 +65,7 @@ function PedirConexao({ conectar }) {
             .finally(() => setOcupado(false));
     }
     function abrirPaginaDoApk() {
+        if (!paginaDoApk) return setErro('Informe o endereço da API para abrir a página de download.');
         Linking.openURL(paginaDoApk).catch(() => setErro('Não foi possível abrir a página de download do APK.'));
     }
 
@@ -71,7 +74,7 @@ function PedirConexao({ conectar }) {
         <Text style={s.texto}>Use o endereço do backend A3. Exemplo na rede Wi-Fi do computador: http://192.168.1.10:3000</Text>
         <Campo titulo="Endereço da API" valor={entrada} alterar={setEntrada} tipo="url" />
         <Botao titulo={ocupado ? 'Conectando…' : 'Conectar'} onPress={testar} ocupado={ocupado} />
-        {Platform.OS === 'web'
+        {Platform.OS === 'web' && paginaDoApk
             ? <Text accessibilityRole="link" href={paginaDoApk} hrefAttrs={{ target: '_blank', rel: 'noopener noreferrer' }}
                 style={s.linkApk}>Baixar APK para Android</Text>
             : <Text accessibilityRole="link" onPress={abrirPaginaDoApk}
