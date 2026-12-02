@@ -10,7 +10,7 @@ export default function atualizarRoteiro(req, res, next) {
   if (!titulo || !local || !data_inicio || !data_fim)
     return res.status(400).json({ msg_erro: 'Título, local, data de início e data de fim são obrigatórios!' });
 
-  const query = 'UPDATE roteiro SET titulo = ?, descricao = ?, local = ?, data_inicio = ?, data_fim = ?, duracao_dias = ?, preco = ? WHERE id_roteiro = ?';
+  const query = 'UPDATE roteiro SET titulo = ?, descricao = ?, local = ?, data_inicio = ?, data_fim = ?, duracao_dias = ?, preco = ? WHERE id = ?';
 
   bd.query(query, [titulo, descricao, local, data_inicio, data_fim, duracao_dias, preco, id], (erro, resultado) => {
     if (erro) {

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#12382e">
+    <meta name="description" content="Instale o TripLook AI e teste o planejador de viagens do projeto A3.">
+    <title>TripLook AI para Android</title>
+    <style>
+        :root { color-scheme: light; --verde: #12382e; --menta: #d8ffb4; --papel: #f3f5ed; --borda: #c7d5c9; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font: 1rem/1.55 system-ui, sans-serif; background: var(--papel); color: var(--verde); }
+        header, main, footer { padding-inline: max(1.25rem, calc((100% - 68rem) / 2)); }
+        header { min-height: 4.5rem; display: flex; align-items: center; border-bottom: 1px solid var(--borda); font-weight: 800; }
+        .hero { padding: clamp(2rem, 7vw, 6rem) clamp(1.4rem, 6vw, 4.5rem); margin-top: 2rem; border-radius: 1.4rem; background: var(--verde); color: var(--papel); }
+        h1 { margin: 0; font-size: clamp(2.65rem, 8vw, 6.25rem); letter-spacing: -.07em; line-height: 1; max-width: 10ch; }
+        .hero p { max-width: 42ch; margin: 1.5rem 0; }
+        a { color: inherit; }
+        .download { display: inline-block; background: var(--menta); color: var(--verde); padding: .8rem 1.15rem; border-radius: .65rem; text-decoration: none; font-weight: 800; }
+        a:focus-visible { outline: 3px solid #489967; outline-offset: 5px; }
+        section { margin-block: 2rem; }
+        h2 { font-size: 1.45rem; margin-bottom: .75rem; }
+        ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; list-style-position: inside; padding: 0; }
+        li { padding: 1.15rem; border: 1px solid var(--borda); border-radius: .8rem; overflow-wrap: anywhere; }
+        footer { border-top: 1px solid var(--borda); padding-block: 1rem; }
+        @media (max-width: 42rem) { ol { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>TripLook AI</header>
+    <main>
+        <div class="hero">
+            <h1>TripLook AI para Android</h1>
+            <p>Cadastre viagens, gere roteiros com IA e monte malas com as peças do seu guarda-roupa.</p>
+            <a class="download" href="./TripLookAI-A3.apk" download>Baixar APK 1.0.2</a>
+        </div>
+        <section>
+            <h2>Instale e conecte o app</h2>
+            <ol>
+                <li>Baixe o APK em um Android ARM64 e abra o arquivo. Se o Android pedir, autorize a instalação pelo navegador que baixou o arquivo.</li>
+                <li>Abra o TripLook AI e informe a URL do backend A3. Para testar pela rede local, conecte o celular ao mesmo Wi-Fi do computador.</li>
+                <li>Cadastre uma viagem e use a aba Roteiro. Cadastre peças no Guarda-roupa antes de gerar uma mala.</li>
+            </ol>
+        </section>
+    </main>
+    <footer>Projeto A3 · Aplicativo de demonstração</footer>
+</body>
+</html>

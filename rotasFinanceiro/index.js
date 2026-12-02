@@ -18,6 +18,7 @@ import removerCategoria from './categorias/removerCategoria.js';
 import listarDespesas from './despesas/listarDespesas.js';
 import buscarDespesaPorId from './despesas/buscarDespesaPorId.js';
 import cadastrarDespesa from './despesas/cadastrarDespesa.js';
+import { listarDespesasDoRoteiro, cadastrarDespesaDoRoteiro } from './despesas/despesasDoRoteiro.js';
 import atualizarDespesa from './despesas/atualizarDespesa.js';
 import removerDespesa from './despesas/removerDespesa.js';
 
@@ -38,6 +39,8 @@ router.put('/categorias/:id', atualizarCategoria);
 router.delete('/categorias/:id', removerCategoria);
 
 // Despesas
+router.get('/roteiros/:id/despesas', listarDespesasDoRoteiro);
+router.post('/roteiros/:id/despesas', cadastrarDespesaDoRoteiro);
 router.get('/despesas', listarDespesas);
 router.get('/despesas/:id', buscarDespesaPorId);
 router.post('/despesas', cadastrarDespesa);

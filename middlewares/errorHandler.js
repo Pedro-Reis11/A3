@@ -1,9 +1,11 @@
 export default function errorHandler(erro, req, res, next) {
 
-    console.error(erro);
-
     if (res.headersSent) {
         return next(erro);
+    }
+
+    if (Number.isInteger(erro.status) && erro.status >= 400 && erro.status < 600) {
+        return res.status(erro.status).json({ mensagem: erro.type === "entity.parse.failed" ? "JSON inválido." : erro.message });
     }
 
     switch (erro.code) {
@@ -29,6 +31,7 @@ export default function errorHandler(erro, req, res, next) {
             });
 
         default:
+            console.error(erro);
             return res.status(500).json({
                 mensagem: 'Erro interno do servidor'
             });

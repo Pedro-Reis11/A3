@@ -1,6 +1,6 @@
 import bd from '../../bd.js';
 
-export default function listarDespesas(req, res) {
+export default function listarDespesas(req, res, next) {
     const sql = `
         SELECT
             d.*,

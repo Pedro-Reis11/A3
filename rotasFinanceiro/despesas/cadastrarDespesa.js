@@ -1,7 +1,7 @@
 import bd from '../../bd.js';
 import { randomUUID } from 'node:crypto';
 
-export default function cadastrarDespesa(req, res) {
+export default function cadastrarDespesa(req, res, next) {
     const {
         orcamento_id,
         categoria_id,

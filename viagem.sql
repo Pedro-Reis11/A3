@@ -1,3 +1,5 @@
+USE triplookai_teste;
+
 CREATE TABLE IF NOT EXISTS viagens (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   destino VARCHAR(120) NOT NULL,

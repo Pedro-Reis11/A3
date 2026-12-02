@@ -1,0 +1,9 @@
+USE triplookai_teste;
+
+CREATE TABLE IF NOT EXISTS categorias (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  nome VARCHAR(50) NOT NULL,
+  descricao VARCHAR(255) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT uq_categorias_nome UNIQUE (nome)
+) ENGINE=InnoDB;
