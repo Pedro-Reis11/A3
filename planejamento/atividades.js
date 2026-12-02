@@ -21,7 +21,7 @@ export function inserirAtividades(conexao, viagem, atividades, origem, callback)
         return callback(erro);
     }
     conexao.query(
-        'INSERT INTO atividades (viagem_id, titulo, data, horario, local, descricao, origem) VALUES ?',
+        'INSERT INTO atividades (viagem_id, titulo, data, horario, local, descricao, custo_estimado, origem) VALUES ?',
         [linhas], callback);
 }
 
@@ -32,8 +32,10 @@ export function atualizarAtividade(conexao, viagem, dados, id, callback) {
     } catch (erro) {
         return callback(erro);
     }
+    const sqlCusto = Object.hasOwn(dados, 'custo_estimado')
+        ? 'custo_estimado = ?' : 'custo_estimado = COALESCE(?, custo_estimado)';
     conexao.query(
-        'UPDATE atividades SET titulo = ?, data = ?, horario = ?, local = ?, descricao = ? WHERE viagem_id = ? AND id = ?',
+        `UPDATE atividades SET titulo = ?, data = ?, horario = ?, local = ?, descricao = ?, ${sqlCusto} WHERE viagem_id = ? AND id = ?`,
         [...valores, viagem.id, id], erro => {
             if (erro) return callback(erro);
             buscarAtividade(conexao, viagem.id, id, callback);

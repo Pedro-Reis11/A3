@@ -12,12 +12,12 @@ const viagemCampos = [
 ];
 const atividadeCampos = [
     ['titulo', 'Título'], ['data', 'Data (AAAA-MM-DD)'], ['horario', 'Horário (HH:MM)'],
-    ['local', 'Local'], ['descricao', 'Descrição']
+    ['local', 'Local'], ['descricao', 'Descrição'], ['custo_estimado', 'Custo estimado (R$)', 'decimal']
 ];
 const roupaCampos = [
     ['nome', 'Nome'], ['estilo', 'Estilo'], ['cor', 'Cor'], ['ocasiao', 'Ocasião'], ['clima', 'Clima']
 ];
-const secoes = ['Viagens', 'Roteiro', 'Atividades', 'Malas', 'Guarda-roupa', 'Financeiro'];
+const secoes = ['Viagens', 'Roteiro', 'Atividades', 'Malas', 'Guarda-roupa', 'Orçamento'];
 
 function Botao({ titulo, onPress, secundario = false, ocupado = false }) {
     return <Pressable accessibilityRole="button" onPress={onPress} disabled={ocupado}
@@ -233,29 +233,115 @@ function Roteiro({ url, rota }) {
     </View>;
 }
 
-const financeiro = {
-    Orçamentos: {
-        rota: '/financeiro/orcamentos', singular: 'orçamento', titulo: r => 'Orçamento #' + r.id.slice(0, 8),
-        resumo: r => [r.moeda + ' ' + r.valor_planejado, 'Roteiro #' + r.roteiro_id, 'ID ' + r.id],
-        campos: [['roteiro_id', 'ID do roteiro', 'numero'], ['valor_planejado', 'Valor planejado', 'decimal'], ['moeda', 'Moeda', null, 'BRL']],
-        bloqueado: ['roteiro_id']
-    },
-    Categorias: {
-        rota: '/financeiro/categorias', singular: 'categoria', titulo: r => r.nome,
-        resumo: r => [r.descricao, 'ID ' + r.id], campos: [['nome', 'Nome'], ['descricao', 'Descrição']]
-    },
-    Despesas: {
-        rota: '/financeiro/despesas', singular: 'despesa', titulo: r => r.descricao,
-        bloqueado: ['orcamento_id'],
-        resumo: r => [r.data_despesa?.slice(0, 10), 'Valor ' + r.valor, 'Orçamento ' + r.orcamento_id, 'Categoria ' + r.categoria_id],
-        campos: [['orcamento_id', 'ID do orçamento'], ['categoria_id', 'ID da categoria'],
-            ['descricao', 'Descrição'], ['valor', 'Valor', 'decimal'], ['data_despesa', 'Data (AAAA-MM-DD)']]
+function formatarValor(valor, moeda = 'BRL') {
+    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: moeda }).format(Number(valor));
+}
+
+function somarValores(valores) {
+    return valores.reduce((total, valor) => total + Math.round(Number(valor) * 100), 0) / 100;
+}
+
+const camposDespesa = [
+    ['descricao', 'Descrição da despesa'], ['valor', 'Valor da despesa (R$)', 'decimal'],
+    ['data_despesa', 'Data da despesa (AAAA-MM-DD)']
+];
+const novaDespesa = { descricao: '', valor: '', data_despesa: '', categoria_id: '' };
+
+function Orcamento({ url, rota, viagem }) {
+    const [roteiro, setRoteiro] = useState(null);
+    const [atividades, setAtividades] = useState([]);
+    const [despesas, setDespesas] = useState([]);
+    const [categorias, setCategorias] = useState([]);
+    const [despesa, setDespesa] = useState(null);
+    const [ocupado, setOcupado] = useState(true);
+    const [erro, setErro] = useState('');
+
+    function executar(acao) {
+        setOcupado(true);
+        setErro('');
+        return acao().catch(error => setErro(error.message)).finally(() => setOcupado(false));
     }
-};
+
+    function rotaDespesas(id) {
+        return '/financeiro/roteiros/' + id + '/despesas';
+    }
+
+    useEffect(() => {
+        executar(() => Promise.all([
+            requisitar(url, rota + '/roteiro'), requisitar(url, rota + '/atividades')
+        ]).then(([resultado, listaAtividades]) => {
+            setRoteiro(resultado);
+            setAtividades(listaAtividades);
+            if (resultado) return requisitar(url, rotaDespesas(resultado.id)).then(setDespesas);
+        }));
+    }, [url, rota]);
+
+    function abrirDespesa() {
+        executar(() => requisitar(url, '/financeiro/categorias').then(lista => {
+            setCategorias(lista);
+            setDespesa(novaDespesa);
+        }));
+    }
+
+    function salvarDespesa() {
+        executar(() => requisitar(url, rotaDespesas(roteiro.id), 'POST', {
+            ...despesa, valor: despesa.valor.trim().replace(',', '.')
+        }).then(() => {
+            setDespesa(null);
+            return requisitar(url, rotaDespesas(roteiro.id)).then(setDespesas);
+        }));
+    }
+
+    const planejado = roteiro?.preco ?? viagem.orcamento;
+    const estimadas = atividades.filter(atividade => atividade.custo_estimado != null);
+    const previsto = somarValores(estimadas.map(atividade => atividade.custo_estimado));
+    const gasto = somarValores(despesas.filter(item => item.moeda === 'BRL').map(item => item.valor));
+    const saldo = somarValores([planejado, -gasto]);
+
+    return <View style={s.grupo}>
+        {!!erro && <Text accessibilityRole="alert" style={s.erro}>{erro}</Text>}
+        {ocupado && <Text accessibilityLiveRegion="polite" style={s.texto}>Aguarde…</Text>}
+        {roteiro ? <>
+            <View style={[s.cartao, s.resumoOrcamento]}>
+                <Text style={s.resumoTexto}>Saldo disponível</Text>
+                <Text style={s.saldoOrcamento}>{formatarValor(saldo)}</Text>
+                <Text style={s.resumoTexto}>Planejado {formatarValor(planejado)} · Gasto {formatarValor(gasto)}</Text>
+                <Text style={s.resumoTexto}>Total estimado das atividades {estimadas.length ? formatarValor(previsto) : 'Sem estimativas'}</Text>
+            </View>
+            <Text style={s.subtitulo}>Estimativa por atividade</Text>
+            {atividades.length === 0 && <Text style={s.texto}>Nenhuma atividade cadastrada.</Text>}
+            {atividades.map(item => <View key={item.id} style={s.cartao}>
+                <Text style={s.rotulo}>{item.titulo}</Text>
+                <Text style={s.texto}>{item.data} · {item.custo_estimado == null ? 'Sem estimativa' : formatarValor(item.custo_estimado)}</Text>
+            </View>)}
+            <View style={s.linha}>
+                <Text style={s.subtitulo}>Despesas registradas</Text>
+                {!despesa && <Botao titulo="Adicionar despesa" onPress={abrirDespesa} ocupado={ocupado} />}
+            </View>
+            {despesa && <View style={s.cartao}>
+                <Text style={s.subtitulo}>Nova despesa</Text>
+                {camposDespesa.map(([campo, label, tipo]) => <Campo key={campo} titulo={label} tipo={tipo}
+                    valor={despesa[campo]} alterar={valor => setDespesa(anterior => ({ ...anterior, [campo]: valor }))} />)}
+                <Text style={s.rotulo}>Categoria</Text>
+                {categorias.length ? <Escolhas itens={categorias} selecionado={despesa.categoria_id} rotulo={item => item.nome}
+                    selecionar={item => setDespesa(anterior => ({ ...anterior, categoria_id: item.id }))} />
+                    : <Text style={s.texto}>Carregue as categorias do seed.sql para lançar despesas.</Text>}
+                <View style={s.linha}>
+                    <Botao titulo="Salvar despesa" onPress={salvarDespesa} ocupado={ocupado || !despesa.categoria_id} />
+                    <Botao titulo="Cancelar" secundario onPress={() => setDespesa(null)} ocupado={ocupado} />
+                </View>
+            </View>}
+            {despesas.length === 0 && <Text style={s.texto}>Nenhuma despesa registrada.</Text>}
+            {despesas.map(item => <View key={item.id} style={s.cartao}>
+                <Text style={s.rotulo}>{item.descricao} · {formatarValor(item.valor, item.moeda)}</Text>
+                <Text style={s.texto}>{item.categoria} · {item.data_despesa}</Text>
+            </View>)}
+        </> : !ocupado && !erro && <Text style={s.texto}>Gere o roteiro desta viagem para ver o orçamento.</Text>}
+    </View>;
+}
 
 function Painel({ url, desconectar }) {
     const [secao, setSecao] = useState('Viagens');
-    const [subsecao, setSubsecao] = useState('Orçamentos');
     const [viagens, setViagens] = useState([]);
     const [roupas, setRoupas] = useState([]);
     const [viagemId, setViagemId] = useState(null);
@@ -273,7 +359,7 @@ function Painel({ url, desconectar }) {
     }
     useEffect(() => { atualizarContexto(); }, [url, secao]);
 
-    const dependeDaViagem = ['Roteiro', 'Atividades', 'Malas'].includes(secao);
+    const dependeDaViagem = ['Roteiro', 'Atividades', 'Malas', 'Orçamento'].includes(secao);
     return <View style={s.grupo}>
         <View style={s.linha}>
             <Text style={s.texto} selectable>{url}</Text>
@@ -300,11 +386,7 @@ function Painel({ url, desconectar }) {
                 onPress={() => executar(() => requisitar(url, rota + '/malas/gerar', 'POST').then(recarregar))} />} />}
         {secao === 'Guarda-roupa' && <Crud key="roupas" url={url} rota="/guardaRoupa" campos={roupaCampos}
             singular="roupa" titulo={r => r.nome} resumo={r => [r.estilo + ' · ' + r.cor, r.ocasiao + ' · ' + r.clima]} onChange={atualizarContexto} />}
-        {secao === 'Financeiro' && <>
-            <Escolhas itens={Object.keys(financeiro).map(id => ({ id }))} selecionado={subsecao}
-                selecionar={item => setSubsecao(item.id)} rotulo={item => item.id} />
-            <Crud key={subsecao} url={url} {...financeiro[subsecao]} />
-        </>}
+        {secao === 'Orçamento' && viagem && <Orcamento key={rota} url={url} rota={rota} viagem={viagem} />}
     </View>;
 }
 
@@ -322,6 +404,9 @@ export default function App() {
 }
 
 const s = StyleSheet.create({
+    resumoOrcamento: { backgroundColor: cor.acao, borderColor: cor.acao },
+    resumoTexto: { color: '#e6f5f3', fontSize: 14 },
+    saldoOrcamento: { color: cor.branco, fontSize: 28, fontWeight: '800' },
     tela: { flex: 1, backgroundColor: cor.fundo },
     conteudo: { padding: 16, gap: 14, width: '100%', maxWidth: 720, alignSelf: 'center' },
     marca: { color: cor.acao, fontSize: 29, fontWeight: '800' },

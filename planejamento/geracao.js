@@ -6,7 +6,7 @@ import { gerarJson } from './gemini.js';
 
 const promptRoteiro = 'Crie um roteiro em português para a viagem. Retorne um objeto JSON com titulo, descricao e atividades. '
     + 'Atividades é uma lista de 1 a 30 objetos com titulo (até 120 caracteres), data (AAAA-MM-DD dentro da viagem), '
-    + 'horario (HH:MM), local (até 160) e descricao (até 1000). Use apenas datas dentro do período. '
+    + 'horario (HH:MM), local (até 160) e descricao (até 1000) e custo_estimado (número em reais, 0 para gratuita, null se desconhecido). Use apenas datas dentro do período. '
     + 'Considere o orçamento e não prometa preços ou disponibilidade. Titulo do roteiro até 255 caracteres.';
 
 const promptMala = 'Monte uma mala para a viagem e as atividades. Retorne um objeto JSON com nome (até 100 caracteres) '
@@ -29,9 +29,9 @@ function contextoMudou(anterior, atual) {
 function salvarRoteiro(conexao, viagem, dados, modelo, callback) {
     const duracao = Math.round((Date.parse(viagem.data_fim) - Date.parse(viagem.data_inicio)) / 86400000) + 1;
     conexao.query(`
-        INSERT INTO roteiro (titulo, descricao, local, data_inicio, data_fim, duracao_dias)
-        VALUES (?, ?, ?, ?, ?, ?)
-    `, [dados.titulo.trim(), dados.descricao, viagem.destino, viagem.data_inicio, viagem.data_fim, duracao],
+        INSERT INTO roteiro (titulo, descricao, local, data_inicio, data_fim, duracao_dias, preco)
+        VALUES (?, ?, ?, ?, ?, ?, NULLIF(?, 0))
+    `, [dados.titulo.trim(), dados.descricao, viagem.destino, viagem.data_inicio, viagem.data_fim, duracao, viagem.orcamento],
     (erro, resultado) => {
         if (erro) return callback(erro);
         conexao.query('INSERT INTO roteiros_gerados (viagem_id, roteiro_id, modelo) VALUES (?, ?, ?)',

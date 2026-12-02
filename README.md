@@ -40,6 +40,8 @@ Com a API rodando, abra `http://localhost:3000/health` para conferir a conexão 
 
 ## App e página de instalação
 
+Se o banco já existe, execute `mysql -u root -p < atividade.sql` para acrescentar o custo estimado às atividades. Atividades antigas continuam disponíveis e podem receber uma estimativa pela edição. A geração usa estimativas em reais e aproveita o orçamento informado na viagem como valor planejado do roteiro.
+
 ### Testar no navegador
 
 Com a API rodando, abra outro terminal na raiz do A3 e execute:
@@ -64,7 +66,7 @@ Abra `http://localhost:8081` e conecte à API em `http://localhost:3000`. Se seu
 1. Cadastre uma viagem e gere o roteiro na aba **Roteiro**. O Gemini cria o roteiro e as atividades, gravados em uma única transação.
 2. Em **Atividades**, adicione, ajuste ou exclua atividades dentro da viagem. A geração de roteiro é feita uma vez por viagem.
 3. Cadastre peças em **Guarda-roupa**. Em **Malas**, use **Gerar mala com IA** ou monte a mala manualmente. Cada geração cria uma mala editável com peças cadastradas e suas quantidades.
-4. Em **Financeiro**, use o ID exibido na aba **Roteiro** para cadastrar um orçamento. Use os IDs exibidos nos cartões de orçamento e categoria ao cadastrar uma despesa.
+4. Em **Orçamento**, confira o valor planejado do roteiro, a estimativa por atividade e o saldo após as despesas registradas. Use **Adicionar despesa** para selecionar a categoria e lançar um gasto.
 
 ## API de planejamento
 

@@ -73,9 +73,19 @@ export function validarAtividade(dados, viagem) {
         throw falha(400, 'Informe o horário no formato HH:MM.');
     }
 
+    const informado = dados.custo_estimado;
+    let custo = null;
+    if (informado != null && informado !== '') {
+        if (!['string', 'number'].includes(typeof informado)
+            || !/^\d{1,8}(\.\d{1,2})?$/.test(String(informado))) {
+            throw falha(400, 'Informe um custo estimado válido, com até duas casas decimais.');
+        }
+        custo = informado;
+    }
+
     return [
         texto(dados.titulo, 'Título', 120, true), data, horario || null,
-        texto(dados.local, 'Local', 160), texto(dados.descricao, 'Descrição', 1000)
+        texto(dados.local, 'Local', 160), texto(dados.descricao, 'Descrição', 1000), custo
     ];
 }
 
